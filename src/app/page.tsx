@@ -4,7 +4,7 @@ import ExploreProperties from "@/components/ExploreProperties";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import Hero from "@/components/Hero";
-import Testimonials from "@/components/Testimonials";
+import CommentsSection from "@/components/CommentsSection";
 import TourSection from "@/components/TourSection";
 
 export const metadata: Metadata = {
@@ -21,7 +21,7 @@ export default function Home() {
       <ExploreProperties />
       <ComfortPriority />
       <TourSection />
-      <Testimonials />
+      <CommentsSection />
       <Footer />
     </main>
   );

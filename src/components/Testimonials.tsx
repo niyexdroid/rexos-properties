@@ -33,23 +33,7 @@ const testimonials = [
   },
 ];
 
-const Testimonials = () => {
-  return (
-    <div className="py-16 testimonial-bg">
-      <div className="container mx-auto px-4">
-        <h2 className="text-3xl font-bold text-center text-white mb-12">
-          What Our Clients Say&apos;s
-        </h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 border-t border-l border-gray-400">
-          {testimonials.map((testimonial, index) => (
-            <div key={index} className="border-b border-r border-gray-400">
-              <TestimonialCard {...testimonial} />
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-};
-
+// Deprecated: Testimonials replaced by dynamic CommentsSection on homepage.
+// Keeping export in case of legacy use elsewhere.
+const Testimonials = () => null;
 export default Testimonials;

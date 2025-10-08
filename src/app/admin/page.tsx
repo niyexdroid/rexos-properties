@@ -31,9 +31,18 @@ type Message = {
 };
 
 export default function AdminDashboard() {
-  const [tab, setTab] = useState<"properties" | "messages" | "settings">(
-    "properties"
-  );
+  const [tab, setTab] = useState<
+    "properties" | "messages" | "comments" | "settings"
+  >("properties");
+  const [comments, setComments] = useState<
+    {
+      id: string;
+      name: string;
+      email?: string;
+      message: string;
+      createdAt: string;
+    }[]
+  >([]);
   const [pwState, setPwState] = useState<
     | { status: "idle" }
     | { status: "saving" }
@@ -65,9 +74,14 @@ export default function AdminDashboard() {
     const res = await fetch("/api/messages", { cache: "no-store" });
     if (res.ok) setMessages(await res.json());
   };
+  const loadComments = async () => {
+    const res = await fetch("/api/comments", { cache: "no-store" });
+    if (res.ok) setComments(await res.json());
+  };
   useEffect(() => {
     load();
     loadMessages();
+    loadComments();
   }, []);
 
   const save = async (p: Property) => {
@@ -136,6 +150,14 @@ export default function AdminDashboard() {
             }`}
           >
             Messages
+          </button>
+          <button
+            onClick={() => setTab("comments")}
+            className={`px-3 py-1 rounded ${
+              tab === "comments" ? "bg-primary text-white" : "bg-white border"
+            }`}
+          >
+            Comments
           </button>
           <button
             onClick={() => setTab("settings")}
@@ -364,6 +386,59 @@ export default function AdminDashboard() {
                   ))}
                 </tbody>
               </table>
+            </div>
+          </div>
+        )}
+
+        {tab === "comments" && (
+          <div className="bg-white rounded border p-4">
+            <h2 className="font-semibold mb-3">Client Comments</h2>
+            <div className="space-y-4">
+              {comments.map((c) => (
+                <div
+                  key={c.id}
+                  className="border rounded p-3 text-sm flex flex-col gap-2"
+                >
+                  <p className="whitespace-pre-line">{c.message}</p>
+                  <div className="flex justify-between text-xs text-gray-500">
+                    <span>
+                      {c.name}
+                      {c.email && (
+                        <a
+                          className="text-blue-600 ml-2"
+                          href={`mailto:${c.email}`}
+                        >
+                          {c.email}
+                        </a>
+                      )}
+                    </span>
+                    <span>
+                      {new Date(c.createdAt).toLocaleDateString()}{" "}
+                      {new Date(c.createdAt).toLocaleTimeString([], {
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
+                    </span>
+                  </div>
+                  <div className="flex justify-end">
+                    <button
+                      onClick={async () => {
+                        if (!confirm("Delete this comment?")) return;
+                        const res = await fetch(`/api/comments/${c.id}`, {
+                          method: "DELETE",
+                        });
+                        if (res.ok) loadComments();
+                      }}
+                      className="text-red-600 text-xs"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </div>
+              ))}
+              {comments.length === 0 && (
+                <p className="text-sm text-gray-500">No comments yet.</p>
+              )}
             </div>
           </div>
         )}
